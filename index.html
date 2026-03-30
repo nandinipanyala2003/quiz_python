@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ultimate Python Quiz</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 450px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 0px 15px gray;
+            text-align: center;
+        }
+
+        .option {
+            display: block;
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .option:hover {
+            background: #4facfe;
+            color: white;
+        }
+
+        button {
+            margin: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #4facfe;
+            color: white;
+        }
+
+        #welcome {
+            color: #007bff;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 5px;
+            width: 100%;
+            text-align: center;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 id="welcome"></h2>
+    <h1>Ultimate Python Quiz 🎯</h1>
+
+    <div id="quizBox">
+        <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 All Rights Reserved - Nandini Panyala
+</footer>
+
+<script>
+
+let current = 0;
+let score = 0;
+let username = "";
+
+let lifelines = {call:true,poll:true,fifty:true};
+
+let questions = [
+    {q:"What will '5 + 2 * 3' evaluate to in Python?",o:["A.21","B.11","C.16","D.35"],a:"B"},
+    {q:"Which keyword is used to define a function in Python?",o:["A.function","B.def","C.func","D.define"],a:"B"},
+    {q:"What does the 'and' operator do in Python conditions?",o:["A.Both true","B.One true","C.Negate","D.Equal"],a:"A"},
+    {q:"How many times will this loop run? for i in range(3): print(i)",o:["A.2","B.3","C.4","D.inf"],a:"B"},
+    {q:"What is the correct way to write an if statement checking if x is greater than 10?",o:["A.if x>10:","B.if x=>10","C.if(x>10)","D.wrong"],a:"A"},
+    {q:"What is the output of: print(10 % 4)?",o:["A.2","B.4","C.6","D.0"],a:"A"},
+    {q:"Which loop is used when the number of iterations is not known in advance?",o:["A.for","B.while","C.switch","D.none"],a:"B"},
+    {q:"What does the '==' operator check?",o:["A.assign","B.equal","C.id","D.none"],a:"B"},
+    {q:"Which symbol starts a comment in Python?",o:["A.#","B.//","C.<!--","D./*"],a:"A"},
+    {q:"How do you call a function named 'hello' in Python?",o:["A.call","B.hello()","C.func","D.none"],a:"B"},
+    {q:"What will the statement print(2 ** 4) output?",o:["A.8","B.16","C.64","D.err"],a:"B"},
+    {q:"What is the output of bool(0) in Python?",o:["A.true","B.false","C.0","D.err"],a:"B"},
+    {q:"What is the correct syntax for a while loop in Python?",o:["A.while x>0:","B.while(x>0)","C.while{}","D.none"],a:"A"},
+    {q:"What will this code print if x = 5?\n if x > 3:\n    print('Yes')\n else:\n    print('No')",o:["A.Yes","B.No","C.err","D.none"],a:"A"},
+    {q:"What will this code print?\n def greet(): print('Hello') greet()",o:["A.Hello","B.greet","C.err","D.none"],a:"A"}
+];
+
+function shuffleQuestions(){
+    for(let i = questions.length -1; i > 0; i--){
+        let j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+}
+
+function startQuiz(){
+
+    username = prompt("Enter your name:");
+    document.getElementById("welcome").innerText = "Welcome, " + username + " 👋";
+
+    current = 0;
+    score = 0;
+    lifelines = {call:true,poll:true,fifty:true};
+
+    shuffleQuestions();
+
+    loadQuestion();
+}
+
+function loadQuestion(){
+
+    let q = questions[current];
+
+    let html = `<h3>Q${current+1}: ${q.q}</h3>`;
+
+    q.o.forEach(opt=>{
+        html += `<div class="option" onclick="checkAnswer('${opt[0]}')">${opt}</div>`;
+    });
+
+    html += `
+    <div>
+        <button onclick="useLifeline('call')">📞 Call</button>
+        <button onclick="useLifeline('poll')">📊 Poll</button>
+        <button onclick="useLifeline('fifty')">✂️ 50:50</button>
+    </div>`;
+
+    document.getElementById("quizBox").innerHTML = html;
+}
+
+function checkAnswer(ans){
+
+    if(ans === questions[current].a){
+        score++;
+    }
+
+    current++;
+
+    if(current < questions.length){
+        loadQuestion();
+    }else{
+        showResult();
+    }
+}
+
+function useLifeline(type){
+
+    if(!lifelines[type]){
+        alert("Already used!");
+        return;
+    }
+
+    let q = questions[current];
+
+    if(type === "call"){
+        alert("Friend suggests: " + q.a);
+    }
+
+    if(type === "poll"){
+        let text="";
+        q.o.forEach(opt=>{
+            if(opt[0]==q.a) text+=opt+" : 70%\n";
+            else text+=opt+" : 10%\n";
+        });
+        alert(text);
+    }
+
+    if(type === "fifty"){
+        let newOpts = q.o.filter(opt=>opt[0]==q.a);
+        for(let opt of q.o){
+            if(opt[0]!=q.a){
+                newOpts.push(opt);
+                break;
+            }
+        }
+
+        let html = `<h3>Q${current+1}: ${q.q}</h3>`;
+        newOpts.forEach(opt=>{
+            html += `<div class="option" onclick="checkAnswer('${opt[0]}')">${opt}</div>`;
+        });
+
+        document.getElementById("quizBox").innerHTML = html;
+    }
+
+    lifelines[type] = false;
+}
+
+function showResult(){
+
+    let prize="No Prize 😢";
+    if(score==15) prize="🎁 Gift";
+    else if(score==14) prize="🧸 Teddy";
+    else if(score==13) prize="🍫 Chocolates";
+
+    document.getElementById("quizBox").innerHTML =
+    `<h2>Quiz Completed 🎉</h2>
+     <p>${username}, your score: ${score}/15</p>
+     <p>${prize}</p>
+     <button onclick="startQuiz()">Restart</button>`;
+}
+
+</script>
+
+</body>
+</html>
